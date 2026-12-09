@@ -199,6 +199,28 @@ def test_ruler_words_sit_under_their_glyphs() -> None:
         assert abs((inked[0] + inked[-1]) / 2 - (left + right) / 2) <= _REGISTER_PX
 
 
+def test_open_menu_leaves_the_headline_clear() -> None:
+    """On a wide screen the menu, open from load, hangs beside the headline, not over it."""
+    playwright_api = pytest.importorskip("playwright.sync_api")
+    root = repo_root(Path(__file__))
+    with _serve(root / "site") as base_url, playwright_api.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(f"{base_url}/index.html", wait_until="domcontentloaded", timeout=180_000)
+            playwright_api.expect(
+                page.get_by_role("button", name="Untunnel menu")
+            ).to_have_attribute("aria-expanded", "true")
+            headline = page.locator("#headline").bounding_box()
+            menu = page.locator("#app-menu").bounding_box()
+        finally:
+            browser.close()
+
+    assert headline is not None
+    assert menu is not None
+    assert headline["x"] + headline["width"] <= menu["x"]
+
+
 def test_clip_load_failure_leaves_visible_recovery() -> None:
     """A failed metadata request leaves disabled controls and a visible retry instruction."""
     playwright_api = pytest.importorskip("playwright.sync_api")
