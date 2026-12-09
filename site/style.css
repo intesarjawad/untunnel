@@ -163,7 +163,10 @@ pre {
     text-decoration: underline;
 }
 
+/* The status item stays last, at the right edge, so its open menu hangs in the column the stage
+   keeps free for it. */
 .repo-link {
+    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
@@ -179,7 +182,6 @@ pre {
 
 .menubar {
     position: relative;
-    margin-left: auto;
     align-self: stretch;
     display: flex;
     align-items: center;
